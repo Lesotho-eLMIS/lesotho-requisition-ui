@@ -33,7 +33,7 @@
         'lineItems', 'alertService', 'canSubmit', 'canAuthorize', 'fullSupply', 'TEMPLATE_COLUMNS', '$q',
         'OpenlmisArrayDecorator', 'canApproveAndReject', '$stateParams',
         'requisitionCacheService', 'canUnskipRequisitionItemWhenApproving', 'program', 'TB_MONTHLY_PROGRAM',
-        'homeFacility', '$scope', 'paginationFactory', 'PAGE_SIZE'
+        'homeFacility', '$scope', 'paginationFactory', 'PAGE_SIZE', 'OrderableDisplayCategoryResource'
     ];
 
     function ViewTabController($filter, $state, selectProductsModalService, requisitionValidator, requisition, columns,
@@ -41,7 +41,7 @@
                                TEMPLATE_COLUMNS, $q, OpenlmisArrayDecorator, canApproveAndReject,
                                $stateParams, requisitionCacheService,
                                canUnskipRequisitionItemWhenApproving, program, TB_MONTHLY_PROGRAM, homeFacility, $scope,
-                               paginationFactory, PAGE_SIZE) {
+                               paginationFactory, PAGE_SIZE, OrderableDisplayCategoryResource) {
         var vm = this;
         vm.$onInit = onInit;
         vm.deleteLineItem = deleteLineItem;
@@ -152,7 +152,8 @@
         vm.columns = undefined;
 
         vm.orderableFilterProperties = {
-            name: ''
+            name: '',
+            category: undefined
         };
 
         vm.filteredItems = undefined;
@@ -189,6 +190,7 @@
             vm.showSkippedLineItems = !vm.isWarehouseView;
             vm.lineItems = vm.isWarehouseView ? getLineItemsForCurrentTab() : lineItems;
             vm.columns = columns;
+            loadCategories();
             vm.program = program;
             vm.userCanEdit = !vm.isWarehouseView &&
                 (canAuthorize || canSubmit || canUnskipRequisitionItemWhenApproving || canApproveAndReject);
@@ -407,6 +409,7 @@
 
             var lineItems = $filter('filter')(vm.requisition.requisitionLineItems, filterObject);
             vm.lineItems = lineItems;
+            vm.categories = getCategories();
             vm.filterByOrderableParams();
         }
 
@@ -568,9 +571,36 @@
             return orderableName.toLowerCase().includes(filterValue.toLowerCase());
         }
 
+        function loadCategories() {
+            vm.categories = getCategories();
+            new OrderableDisplayCategoryResource().query()
+                .then(function(response) {
+                    var list = response.content || response;
+                    var names = list.map(function(category) {
+                        return category.displayName;
+                    }).filter(Boolean);
+                    if (names.length) {
+                        vm.categories = names.sort();
+                    }
+                });
+        }
+
+        function getCategories() {
+            var names = {};
+            vm.lineItems.forEach(function(item) {
+                var name = item.$program.orderableCategoryDisplayName;
+                if (name) {
+                    names[name] = true;
+                }
+            });
+            return Object.keys(names).sort();
+        }
+
         function getFilteredLineItems() {
             return vm.lineItems.filter(function(item) {
                 return orderableHasMatchingName(item.orderable.fullProductName, vm.orderableFilterProperties.name) &&
+                    (!vm.orderableFilterProperties.category ||
+                        item.$program.orderableCategoryDisplayName === vm.orderableFilterProperties.category) &&
                     (vm.showSkippedLineItems ? true : !item.skipped);
             });
         }
