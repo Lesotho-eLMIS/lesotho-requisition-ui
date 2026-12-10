@@ -26,7 +26,7 @@
         </li>
         <li>
             <strong>{{'requisitionView.reportingPeriod' | message}}</strong>
-            {{vm.processingPeriod | period}}
+            {{vm.processingPeriod.name}}
         </li>
         <li ng-if="vm.requisition.datePhysicalStockCountCompleted">
             <strong>{{'requisitionView.datePhysicalStockCountCompleted' | message}}</strong>
