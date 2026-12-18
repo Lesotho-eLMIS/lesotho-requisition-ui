@@ -8,10 +8,17 @@
 	<span ng-if="vm.showAddFullSupplyProductControls">
 		{{ vm.skippedFullSupplyProductCountMessage() }}
 	</span>
-	<div ng-show="vm.showOrderableFilter" class="productNameFilter">
-		<input type="text" placeholder="{{ 'requisitionViewTab.filterPlaceholder' | message}}"
-			ng-model="vm.orderableFilterProperties.name" ng-change="vm.filterByOrderableParams()">
-	</div>
+	<form class="openlmis-table-filters" ng-show="vm.showOrderableFilter" ng-submit="vm.filterByOrderableParams()">
+		<label for="productNameFilter">Product name</label>
+		<input id="productNameFilter" type="text"
+			placeholder="{{ 'requisitionViewTab.filterPlaceholder' | message}}"
+			ng-model="vm.orderableFilterProperties.name">
+		<label for="categoryFilter">Category</label>
+		<select id="categoryFilter" ng-model="vm.orderableFilterProperties.category"
+			ng-options="category for category in vm.categories">
+		</select>
+		<input class="btn btn-primary" type="submit" value="Search"/>
+	</form>
 		<div ng-show="vm.showSkippedLineItemsVisibility" id="skipped-line-items-visibility">
 		<label for="skippedItemsVisibility">{{:: 'requisitionViewTab.skippedItemsVisibility' | message  }}</label>
 		<input
@@ -21,10 +28,10 @@
 			ng-model="vm.showSkippedLineItems"
 			ng-change="vm.filterByOrderableParams()">
 	</div>
-	<button class="add" ng-if="vm.showAddFullSupplyProductsButton" ng-click="vm.addFullSupplyProducts()" >{{'requisitionViewTab.addProduct' | message}}</button>
-	<button class="add" ng-if="vm.showAddNonFullSupplyProductsButton" ng-click="vm.addNonFullSupplyProducts()" >{{'requisitionViewTab.addProduct' | message}}</button>
-	<button class="add" ng-if="vm.showUnskipFullSupplyProductsButton" ng-click="vm.unskipFullSupplyProducts()" >{{'requisitionViewTab.addProduct' | message}}</button>
-	<saving-indicator ng-show="vm.requisition.$isEditable" class="requisition-indicator" object="vm.requisition.requisitionLineItems"/>
+	<button class="add" style="order: 1" ng-if="vm.showAddFullSupplyProductsButton" ng-click="vm.addFullSupplyProducts()" >{{'requisitionViewTab.addProduct' | message}}</button>
+	<button class="add" style="order: 1" ng-if="vm.showAddNonFullSupplyProductsButton" ng-click="vm.addNonFullSupplyProducts()" >{{'requisitionViewTab.addProduct' | message}}</button>
+	<button class="add" style="order: 1" ng-if="vm.showUnskipFullSupplyProductsButton" ng-click="vm.unskipFullSupplyProducts()" >{{'requisitionViewTab.addProduct' | message}}</button>
+	<saving-indicator style="order: 1" ng-show="vm.requisition.$isEditable" class="requisition-indicator" object="vm.requisition.requisitionLineItems"/>
 	<table>
 		<caption ng-if="!vm.items.length">{{vm.noProductsMessage | message}}</caption>
 		<thead>
